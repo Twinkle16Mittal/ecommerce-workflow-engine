@@ -2,7 +2,7 @@
 
 '''
 {
-  "_id": "ecommerce_workflow",
+  "workflow_name": "ecommerce_workflow",
 
   "start_nodes": [
     "validate_order"
@@ -20,12 +20,19 @@
 
     "inventory_check": {
 
+      "depends_on": [
+        "validate_order"
+      ],
+
       "next": [
         "send_email"
       ]
     },
 
     "fraud_check": {
+      "depends_on": [
+        "validate_order"
+      ],
 
       "next": [
         "send_email"
@@ -37,7 +44,6 @@
       "next": [],
       "depends_on": [
         "inventory_check",
-
         "fraud_check"
         ]
     }
@@ -54,7 +60,7 @@ class WorkflowDefinitionRepository:
     def get_by_name(self, workflow_name):
         return self.collection.find_one(
             {
-                "_id": workflow_name
+                "workflow_name": workflow_name
             }
         )
 

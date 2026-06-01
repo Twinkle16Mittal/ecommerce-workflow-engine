@@ -48,3 +48,40 @@ class WorkflowTaskRepository:
                 }
             }
         )
+    
+    def task_exists(self, workflow_id, node):
+        return self.collection.find_one(
+            {
+                "workflow_id": workflow_id,
+                "node": node
+            }
+        ) is not None
+
+
+    def get_waiting_tasks(self, workflow_id):
+        return list(self.collection.find(
+            {
+                "workflow_id": workflow_id,
+                "status": "WAITING"
+            }
+        ))
+
+    def mark_pending(self, task_id):
+        self.collection.update_one(
+            {
+                "_id": task_id
+            },
+            {
+                "$set":{
+                    "status": "PENDING"
+                }
+            }
+        )
+    
+    def get_active_tasks_count(self, workflow_id):
+        return self.collection.count_documents(
+            {
+                "workflow_id": workflow_id,
+                "status": {"$in": ["PENDING", "IN_PROGRESS", "WAITING"]}
+            }
+        )
