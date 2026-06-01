@@ -2,7 +2,10 @@
 
 '''
 {
-  "workflow_name": "ecommerce_workflow",
+  "workflow_name": "ecommerce_workflow_2",
+   "trigger":{
+  "type": "cdc",
+  "collection": "orders"},
 
   "start_nodes": [
     "validate_order"

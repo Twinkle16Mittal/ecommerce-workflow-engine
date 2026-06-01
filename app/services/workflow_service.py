@@ -33,6 +33,17 @@ class WorkflowService:
                 }
             )
 
-if __name__ == "__main__":
-    service = WorkflowService()
-    service.start_workflow("ecommerce_workflow", {})
+# if __name__ == "__main__":
+#     service = WorkflowService()
+#     payload = {
+#     "order_id": "ORD001",
+
+#     "customer_name": "John",
+
+#     "email": "john@gmail.com",
+
+#     "product": "Laptop",
+
+#     "quantity": 2
+#     }
+#     service.start_workflow("ecommerce_workflow", payload)
