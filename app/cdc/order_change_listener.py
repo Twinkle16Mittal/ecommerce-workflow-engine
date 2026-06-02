@@ -21,7 +21,7 @@ class OrderChangeListener:
 
                 self.workflow_service.start_workflow(
                     workflow_name=
-                        "ecommerce_workflow_2",
+                        "ecommerce_workflow",
 
                     payload={
                         "order_id":

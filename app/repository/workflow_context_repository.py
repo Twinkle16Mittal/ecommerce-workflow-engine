@@ -1,4 +1,4 @@
-# workflow_instances
+# workflow_context
 
 '''
 {
@@ -15,25 +15,33 @@
 from app.db.mongo import db
 from datetime import datetime
 
-class WorkflowInstanceRepository:
+class WorkflowContextRepository:
 
-    collection = db.workflow_instances
+    collection = db.workflow_context
 
     def create(self, document):
-        self.collection.insert_one(document)
+        return self.collection.insert_one(document)
 
-
-    def get_instance(self, workflow_id):
+    def get_running_context(self, workflow_name):
         return self.collection.find_one(
             {
-                "workflow_id": workflow_id
+                "workflow_name": workflow_name,
+                "status": "RUNNING"
             }
         )
 
-    def update_context(self, workflow_id, context):
+
+    def get_context(self, workflow_context_id):
+        return self.collection.find_one(
+            {
+                "_id": workflow_context_id
+            }
+        )
+
+    def update_context(self, workflow_context_id, context):
         self.collection.update_one(
             {
-                "workflow_id": workflow_id
+                "_id": workflow_context_id
             },
             {
                 "$set":{
@@ -42,23 +50,23 @@ class WorkflowInstanceRepository:
             }
         )
     
-    def merge_context(self, workflow_id, updates):
+    def merge_context(self, workflow_context_id, updates):
         update_fields = {}
         for key, value in updates.items():
             update_fields[f"context.{key}"] = value
         self.collection.update_one(
             {
-                "workflow_id": workflow_id
+                "_id": workflow_context_id
             },
             {
                 "$set": update_fields
             }
         )
 
-    def add_completed_node(self, workflow_id, node_name):
+    def add_completed_node(self, workflow_context_id, node_name):
         self.collection.update_one(
             {
-                "workflow_id": workflow_id
+                "_id": workflow_context_id
             },
             {
                 "$addToSet":{
@@ -67,10 +75,10 @@ class WorkflowInstanceRepository:
             }
         )
 
-    def mark_completed(self, workflow_id):
+    def mark_completed(self, workflow_context_id):
         self.collection.update_one(
             {
-                "workflow_id": workflow_id
+                "_id": workflow_context_id
             },
             {
                 "$set":{

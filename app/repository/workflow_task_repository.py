@@ -24,9 +24,10 @@ class WorkflowTaskRepository:
     def create(self, document):
         self.collection.insert_one(document)
 
-    def get_pending_task(self):
+    def get_pending_task(self, workflow_context_id):
         return self.collection.find_one_and_update(
             {
+                "workflow_context_id": workflow_context_id,
                 "status": "PENDING"
             },
             {
@@ -49,19 +50,19 @@ class WorkflowTaskRepository:
             }
         )
     
-    def task_exists(self, workflow_id, node):
+    def task_exists(self, workflow_context_id, node):
         return self.collection.find_one(
             {
-                "workflow_id": workflow_id,
+                "workflow_context_id": workflow_context_id,
                 "node": node
             }
         ) is not None
 
 
-    def get_waiting_tasks(self, workflow_id):
+    def get_waiting_tasks(self, workflow_context_id):
         return list(self.collection.find(
             {
-                "workflow_id": workflow_id,
+                "workflow_context_id": workflow_context_id,
                 "status": "WAITING"
             }
         ))
@@ -78,10 +79,10 @@ class WorkflowTaskRepository:
             }
         )
     
-    def get_active_tasks_count(self, workflow_id):
+    def get_active_tasks_count(self, workflow_context_id):
         return self.collection.count_documents(
             {
-                "workflow_id": workflow_id,
+                "workflow_context_id": workflow_context_id,
                 "status": {"$in": ["PENDING", "IN_PROGRESS", "WAITING"]}
             }
         )

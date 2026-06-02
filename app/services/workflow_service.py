@@ -1,5 +1,5 @@
 from app.repository.workflow_definition_repository import WorkflowDefinitionRepository
-from app.repository.workflow_instance_repository import WorkflowInstanceRepository
+from app.repository.workflow_context_repository import WorkflowContextRepository
 from app.repository.workflow_task_repository import WorkflowTaskRepository
 from datetime import datetime
 
@@ -9,8 +9,8 @@ class WorkflowService:
         workflow_repo = WorkflowDefinitionRepository()
         workflow = workflow_repo.get_by_name(workflow_name)
 
-        instance_repo = WorkflowInstanceRepository()
-        instance_repo.create(
+        context_repo = WorkflowContextRepository()
+        workflow_context = context_repo.create(
             {
                 "workflow_id": workflow["_id"],
                 "workflow_name": workflow_name,
@@ -20,13 +20,13 @@ class WorkflowService:
                 "started_at": datetime.utcnow()
             }
         )
-
+        workflow_context_id = workflow_context.inserted_id
         task_repo = WorkflowTaskRepository()
         start_nodes = workflow.get("start_nodes", [])
         for start_node in start_nodes:
             task_repo.create(
                 {
-                    "workflow_id": workflow["_id"],
+                    "workflow_context_id": workflow_context_id,
                     "workflow_name": workflow_name,
                     "node": start_node,
                     "status": "PENDING"

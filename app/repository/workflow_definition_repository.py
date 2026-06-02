@@ -2,8 +2,8 @@
 
 '''
 {
-  "workflow_name": "ecommerce_workflow_2",
-   "trigger":{
+  "workflow_name": "ecommerce_workflow",
+  "trigger":{
   "type": "cdc",
   "collection": "orders"},
 
@@ -14,39 +14,58 @@
   "nodes": {
 
     "validate_order": {
-
+      "type": "TASK",
       "next": [
-        "inventory_check",
-        "fraud_check"
+        "inventory_check"
       ]
     },
 
     "inventory_check": {
-
+      "type": "TASK",
       "depends_on": [
         "validate_order"
       ],
 
       "next": [
-        "send_email"
+        "inventory_decision"
       ]
     },
 
+    "inventory_decision":{
+      "type": "CONDITION",
+      "conditions":[
+        {
+        "expression": "inventory_available == True",
+        "next": ["fraud_check"]
+        },
+        {
+        "expression": "inventory_available == False",
+        "next": ["notify_customer"]
+        }
+      ]
+    },
     "fraud_check": {
+      "type": "TASK",
       "depends_on": [
-        "validate_order"
+        "inventory_decision"
       ],
 
       "next": [
         "send_email"
       ]
     },
-
+    "notify_customer":{
+      "type": "TASK",
+      "depends_on": [
+        "inventory_decision"
+      ],
+      "next": [
+      ]
+    },
     "send_email": {
-
+      "type": "TASK",
       "next": [],
       "depends_on": [
-        "inventory_check",
         "fraud_check"
         ]
     }
